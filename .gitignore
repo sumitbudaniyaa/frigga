@@ -1,0 +1,39 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+build/
+
+# Environment variables and secrets (never commit; keep only *.env.example)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials.json
+*credentials*.json
+*.credentials
+
+# Test & coverage artifacts
+coverage/
+.nyc_output/
+
+# Logs & OS artifacts
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# IDE & editor state
+.vscode/
+.idea/
+
+# Build-process and internal agent documentation
+AGENTS.md
+CLAUDE.md
+CHANGELOG.md
+docs/TODO.md
+docs/DECISIONS.md
+docs/AI_USAGE.md
+*Prompt*.md
