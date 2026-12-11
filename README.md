@@ -59,7 +59,8 @@ applytrack/
 │   ├── ARCHITECTURE.md           # Mermaid diagrams + request lifecycle
 │   ├── DESIGN.md                 # Notion-inspired tokens & UX rules
 │   ├── KNOWN_ISSUES.md           # Documented MVP trade-offs & limitations
-│   └── TESTING.md                # Test pyramid, audit log, & manual QA checklist
+│   ├── TESTING.md                # Test pyramid, audit log, & manual QA checklist
+│   └── screenshots/              # UI screenshots for README showcase
 ├── server/
 │   ├── .env.example
 │   ├── src/
@@ -168,10 +169,13 @@ See [docs/TESTING.md](docs/TESTING.md) for the test strategy, Phase 8 audit log,
 
 ## Screenshots
 
-Expected capture targets once running `npm run dev` with `npm run seed --workspace=server` (not bundled in this headless build):
+### Dashboard
+
+![ApplyTrack Dashboard](docs/screenshots/dashboard.png)
+
+Additional capture targets (once running `npm run dev` with `npm run seed --workspace=server`):
 
 - `docs/screenshots/login.png` — Calm document-style login screen
-- `docs/screenshots/dashboard.png` — Stat cards, Needs attention follow-ups, and 8-week trend chart
 - `docs/screenshots/list.png` — URL-synced database table with status/follow-up filters
 - `docs/screenshots/board.png` — Six-column Kanban board with card status menu
 - `docs/screenshots/form.png` — Create/edit application form with inline validation
