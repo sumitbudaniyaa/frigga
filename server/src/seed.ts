@@ -68,10 +68,10 @@ const DEMO_APPLICATIONS: SeedApplicationInput[] = [
     notes: 'Submitted application with referral note from former teammate.',
   },
   {
-    company: 'Notion',
+    company: 'Atlassian',
     role: 'Software Engineer, Web Platform',
     location: 'New York, NY',
-    jobUrl: 'https://www.notion.so/careers',
+    jobUrl: 'https://www.atlassian.com/company/careers',
     source: 'Company site',
     salary: '$175k - $195k',
     status: 'interviewing',

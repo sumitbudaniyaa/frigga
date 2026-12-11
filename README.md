@@ -1,7 +1,5 @@
 # ApplyTrack
 
-A calm, Notion-inspired personal job application tracker built with the MERN stack and TypeScript (strict mode).
-
 > **Release**: `1.0.0` — MVP complete and verified (`51` server tests + `29` client tests = `80` automated tests passing).
 
 ![ApplyTrack Dashboard](assets/dashboard.png)

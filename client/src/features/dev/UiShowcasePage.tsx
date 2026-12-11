@@ -30,7 +30,7 @@ export function UiShowcasePage() {
       <header className={styles.header}>
         <h1 className={styles.title}>ApplyTrack UI Design System</h1>
         <p className={styles.subtitle}>
-          Minimal Notion-inspired primitives and states for Phase 4 review.
+          Minimal, document-style primitives and states for UI review.
         </p>
       </header>
 
