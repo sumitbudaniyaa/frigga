@@ -19,7 +19,6 @@ import {
 } from '../api/client';
 import { ErrorState, Spinner, useToast } from '../components/ui';
 import { AuthContext } from './AuthContext';
-import styles from './AuthProvider.module.css';
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
@@ -137,17 +136,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   if (isLoading) {
     return (
-      <div className={styles.loaderPage} role="status" aria-live="polite">
+      <div
+        className="flex min-h-screen flex-col items-center justify-center gap-3 bg-page"
+        role="status"
+        aria-live="polite"
+      >
         <Spinner size="lg" decorative />
-        <p className={styles.loaderText}>Restoring your workspace…</p>
+        <p className="text-[13px] text-ink-secondary">Restoring your workspace…</p>
       </div>
     );
   }
 
   if (restoreError) {
     return (
-      <main className={styles.errorPage}>
-        <div className={styles.errorCard}>
+      <main className="flex min-h-screen items-center justify-center p-6">
+        <div className="w-full max-w-[460px]">
           <ErrorState
             title="Unable to reach server"
             message={restoreError}

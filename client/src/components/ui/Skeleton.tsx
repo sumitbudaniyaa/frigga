@@ -1,5 +1,3 @@
-import styles from './Skeleton.module.css';
-
 export interface SkeletonProps {
   width?: string | number;
   height?: string | number;
@@ -17,7 +15,7 @@ export function Skeleton({
     <span
       aria-hidden="true"
       style={{ width, height }}
-      className={`${styles.skeleton} ${circle ? styles.circle : ''} ${className}`.trim()}
+      className={`block animate-shimmer bg-[linear-gradient(90deg,rgba(55,53,47,0.06)_25%,rgba(55,53,47,0.11)_50%,rgba(55,53,47,0.06)_75%)] bg-[length:200%_100%] ${circle ? 'rounded-full' : 'rounded'} ${className}`.trim()}
     />
   );
 }

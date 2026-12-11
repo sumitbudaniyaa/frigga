@@ -10,7 +10,6 @@ import { AuthLayout } from '../../../layouts/AuthLayout';
 import { applyServerErrors } from '../../../lib/formErrors';
 import { registerSchema, type RegisterFormValues } from '../auth.schema';
 import { getRedirectPath } from '../redirect';
-import styles from './AuthPages.module.css';
 
 const REGISTER_FIELDS = new Set<keyof RegisterFormValues>(['name', 'email', 'password']);
 
@@ -58,9 +57,12 @@ export function RegisterPage() {
       title="Create your workspace"
       subtitle="One calm, private place to track every job application."
     >
-      <form className={styles.form} onSubmit={handleSubmit(onSubmit)} noValidate>
+      <form className="flex flex-col gap-4" onSubmit={handleSubmit(onSubmit)} noValidate>
         {serverError && (
-          <div role="alert" className={styles.bannerError}>
+          <div
+            role="alert"
+            className="rounded-md border border-[rgba(235,87,87,0.35)] bg-danger-subtle p-3 text-[13px] text-danger"
+          >
             {serverError}
           </div>
         )}
@@ -100,7 +102,7 @@ export function RegisterPage() {
             trailingAction={
               <button
                 type="button"
-                className={styles.passwordToggle}
+                className="inline-flex h-7 w-7 items-center justify-center rounded border-none bg-transparent text-ink-tertiary hover:bg-hover hover:text-ink"
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
                 aria-pressed={showPassword}
                 onClick={() => setShowPassword((prev) => !prev)}
@@ -116,16 +118,20 @@ export function RegisterPage() {
           />
         </FormField>
 
-        <div className={styles.submitRow}>
+        <div className="mt-2">
           <Button type="submit" variant="primary" fullWidth loading={isSubmitting}>
             Create account
           </Button>
         </div>
       </form>
 
-      <p className={styles.footerText}>
+      <p className="mt-6 text-center text-[13px] text-ink-secondary">
         Already have an account?{' '}
-        <Link to="/login" state={location.state} className={styles.link}>
+        <Link
+          to="/login"
+          state={location.state}
+          className="font-medium text-accent hover:underline"
+        >
           Sign in
         </Link>
       </p>

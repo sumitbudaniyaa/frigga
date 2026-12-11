@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react';
-import styles from './AuthLayout.module.css';
 
 export interface AuthLayoutProps {
   title: string;
@@ -9,13 +8,13 @@ export interface AuthLayoutProps {
 
 export function AuthLayout({ title, subtitle, children }: AuthLayoutProps) {
   return (
-    <main className={styles.page}>
-      <div className={styles.container}>
-        <div className={styles.brand}>
+    <main className="flex min-h-screen flex-col items-center justify-center bg-page px-4 py-8">
+      <div className="w-full max-w-[400px]">
+        <div className="mb-8 inline-flex items-center text-[15px] font-semibold text-ink">
           <span>ApplyTrack</span>
         </div>
-        <h1 className={styles.title}>{title}</h1>
-        <p className={styles.subtitle}>{subtitle}</p>
+        <h1 className="text-[32px] leading-tight font-bold text-ink">{title}</h1>
+        <p className="mt-2 mb-6 text-[13px] text-ink-secondary">{subtitle}</p>
         {children}
       </div>
     </main>

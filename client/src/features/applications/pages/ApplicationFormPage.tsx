@@ -30,7 +30,6 @@ import { STATUSES, STATUS_META } from '../../../lib/constants';
 import { toDateInputValue } from '../../../lib/format';
 import { applyServerErrors } from '../../../lib/formErrors';
 import { applicationFormSchema, type ApplicationFormValues } from '../application.schema';
-import styles from './ApplicationFormPage.module.css';
 
 const APPLICATION_FIELDS = new Set<keyof ApplicationFormValues>([
   'company',
@@ -185,10 +184,10 @@ export function ApplicationFormPage() {
   };
 
   return (
-    <div className={styles.page}>
+    <div className="flex flex-col gap-6">
       <button
         type="button"
-        className={styles.backLink}
+        className="inline-flex w-fit items-center gap-1 border-none bg-transparent p-0 text-[13px] text-ink-secondary hover:text-ink"
         onClick={() => handleLeave(leaveDestination)}
       >
         <ArrowLeft size={15} aria-hidden="true" />
@@ -196,8 +195,10 @@ export function ApplicationFormPage() {
       </button>
 
       <header>
-        <h1 className={styles.title}>{isEdit ? 'Edit application' : 'New application'}</h1>
-        <p className={styles.subtitle}>
+        <h1 className="text-[32px] leading-tight font-bold">
+          {isEdit ? 'Edit application' : 'New application'}
+        </h1>
+        <p className="mt-1 text-[13px] text-ink-secondary">
           {isEdit
             ? 'Update role details, dates, or notes.'
             : 'Log a role you are considering or have applied to.'}
@@ -205,7 +206,7 @@ export function ApplicationFormPage() {
       </header>
 
       {isEdit && isLoading && (
-        <div className={styles.skeletonForm} aria-label="Loading application form">
+        <div className="flex flex-col gap-4" aria-label="Loading application form">
           <Skeleton height={38} />
           <Skeleton height={38} />
           <Skeleton height={38} />
@@ -224,16 +225,19 @@ export function ApplicationFormPage() {
       )}
 
       {(!isEdit || (!isLoading && !isError && existingApp)) && (
-        <form className={styles.form} onSubmit={handleSubmit(onSubmit)} noValidate>
+        <form className="flex flex-col gap-8" onSubmit={handleSubmit(onSubmit)} noValidate>
           {serverError && (
-            <div role="alert" className={styles.bannerError}>
+            <div
+              role="alert"
+              className="rounded-md border border-[rgba(235,87,87,0.35)] bg-danger-subtle p-3 text-[13px] text-danger"
+            >
               {serverError}
             </div>
           )}
 
-          <section className={styles.section}>
-            <h2 className={styles.sectionTitle}>Job details</h2>
-            <div className={styles.grid}>
+          <section className="flex flex-col gap-4 border-t border-line pt-6">
+            <h2 className="text-[15px] font-semibold text-ink">Job details</h2>
+            <div className="grid grid-cols-2 gap-4 max-[768px]:grid-cols-1">
               <FormField id="app-company" label="Company" required error={errors.company?.message}>
                 <Input
                   placeholder="e.g. Linear"
@@ -290,9 +294,9 @@ export function ApplicationFormPage() {
             </div>
           </section>
 
-          <section className={styles.section}>
-            <h2 className={styles.sectionTitle}>Status & dates</h2>
-            <div className={styles.gridThree}>
+          <section className="flex flex-col gap-4 border-t border-line pt-6">
+            <h2 className="text-[15px] font-semibold text-ink">Status & dates</h2>
+            <div className="grid grid-cols-3 gap-4 max-[768px]:grid-cols-1">
               <FormField id="app-status" label="Status" error={errors.status?.message}>
                 <Select error={Boolean(errors.status)} {...register('status')}>
                   {STATUSES.map((status) => (
@@ -330,8 +334,8 @@ export function ApplicationFormPage() {
             </div>
           </section>
 
-          <section className={styles.section}>
-            <h2 className={styles.sectionTitle}>Notes</h2>
+          <section className="flex flex-col gap-4 border-t border-line pt-6">
+            <h2 className="text-[15px] font-semibold text-ink">Notes</h2>
             <FormField id="app-notes" label="Notes" error={errors.notes?.message}>
               <Textarea
                 placeholder="Recruiter name, interview takeaways, prep links..."
@@ -341,7 +345,7 @@ export function ApplicationFormPage() {
             </FormField>
           </section>
 
-          <div className={styles.actions}>
+          <div className="flex items-center justify-end gap-3 border-t border-line pt-4">
             <Button
               variant="ghost"
               onClick={() => handleLeave(leaveDestination)}

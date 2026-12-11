@@ -6,7 +6,6 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
 } from 'react';
-import styles from './Menu.module.css';
 
 export interface MenuItem {
   id: string;
@@ -89,11 +88,11 @@ export function Menu({
   };
 
   return (
-    <div ref={containerRef} className={styles.wrapper}>
+    <div ref={containerRef} className="relative inline-block">
       <button
         ref={triggerRef}
         type="button"
-        className={`${styles.trigger} ${triggerClassName}`.trim()}
+        className={`inline-flex h-7 min-w-7 items-center justify-center gap-1 rounded border border-transparent bg-transparent px-2 text-[13px] text-ink-secondary hover:bg-hover hover:text-ink ${triggerClassName}`.trim()}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
@@ -112,7 +111,9 @@ export function Menu({
           id={menuId}
           role="menu"
           onKeyDown={handleMenuKeyDown}
-          className={`${styles.menu} ${align === 'left' ? styles.alignLeft : ''}`.trim()}
+          className={`absolute top-[calc(100%+4px)] z-[60] min-w-[170px] rounded-md bg-page p-1 shadow-floating ${
+            align === 'left' ? 'left-0 right-auto' : 'right-0'
+          }`}
         >
           {items.map((item) => (
             <button
@@ -120,7 +121,9 @@ export function Menu({
               type="button"
               role="menuitem"
               disabled={item.disabled}
-              className={`${styles.item} ${item.danger ? styles.danger : ''}`.trim()}
+              className={`flex w-full items-center gap-2 rounded border-none bg-transparent px-2 py-1.5 text-left text-[13px] hover:not-disabled:bg-hover focus-visible:not-disabled:bg-hover focus-visible:not-disabled:outline-none disabled:cursor-not-allowed disabled:opacity-45 ${
+                item.danger ? 'text-danger' : 'text-ink'
+              }`}
               onClick={(event) => {
                 event.stopPropagation();
                 setOpen(false);

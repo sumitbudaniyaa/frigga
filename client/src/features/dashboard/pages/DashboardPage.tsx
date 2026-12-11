@@ -7,7 +7,6 @@ import { useStats } from '../../../hooks/useApplications';
 import { useDocumentTitle } from '../../../hooks/useDocumentTitle';
 import { formatDate, formatRelativeFollowUp } from '../../../lib/format';
 import { VisualPipeline } from '../components/VisualPipeline';
-import styles from './DashboardPage.module.css';
 
 function formatShortWeek(weekStart: string): string {
   const date = new Date(`${weekStart}T00:00:00.000Z`);
@@ -36,11 +35,11 @@ export function DashboardPage() {
   }).format(new Date());
 
   return (
-    <div className={styles.page}>
-      <header className={styles.header}>
+    <div className="flex flex-col gap-8">
+      <header className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className={styles.title}>Good day, {firstName}</h1>
-          <p className={styles.date}>{todayFormatted}</p>
+          <h1 className="text-[32px] leading-tight font-bold">Good day, {firstName}</h1>
+          <p className="mt-1 text-[13px] text-ink-secondary">{todayFormatted}</p>
         </div>
         <Button variant="primary" onClick={() => navigate('/applications/new')}>
           <Plus size={15} aria-hidden="true" />
@@ -49,14 +48,14 @@ export function DashboardPage() {
       </header>
 
       {isLoading && (
-        <div className={styles.page} aria-label="Loading dashboard">
-          <div className={styles.statsGrid}>
+        <div className="flex flex-col gap-8" aria-label="Loading dashboard">
+          <div className="grid grid-cols-5 gap-3 max-[1024px]:grid-cols-3 max-[640px]:grid-cols-2">
             {Array.from({ length: 5 }).map((_, index) => (
               <Skeleton key={index} height={84} />
             ))}
           </div>
           <Skeleton height={44} />
-          <div className={styles.twoCol}>
+          <div className="grid grid-cols-[1.1fr_1fr] items-start gap-6 max-[1024px]:grid-cols-1">
             <Skeleton height={240} />
             <Skeleton height={240} />
           </div>
@@ -88,38 +87,55 @@ export function DashboardPage() {
 
       {!isLoading && !isError && stats && stats.total > 0 && (
         <>
-          <section aria-label="Pipeline metrics" className={styles.statsGrid}>
-            <div className={styles.statCard}>
-              <span className={styles.statValue}>{stats.total}</span>
-              <span className={styles.statLabel}>Total applications</span>
+          <section
+            aria-label="Pipeline metrics"
+            className="grid grid-cols-5 gap-3 max-[1024px]:grid-cols-3 max-[640px]:grid-cols-2"
+          >
+            <div className="flex flex-col gap-1 rounded-md border border-line bg-page p-4">
+              <span className="text-[28px] leading-[1.15] font-bold text-ink">{stats.total}</span>
+              <span className="text-xs text-ink-secondary">Total applications</span>
             </div>
-            <div className={styles.statCard}>
-              <span className={styles.statValue}>{stats.byStatus.applied}</span>
-              <span className={styles.statLabel}>Applied</span>
+            <div className="flex flex-col gap-1 rounded-md border border-line bg-page p-4">
+              <span className="text-[28px] leading-[1.15] font-bold text-ink">
+                {stats.byStatus.applied}
+              </span>
+              <span className="text-xs text-ink-secondary">Applied</span>
             </div>
-            <div className={styles.statCard}>
-              <span className={styles.statValue}>{stats.byStatus.interviewing}</span>
-              <span className={styles.statLabel}>Interviewing</span>
+            <div className="flex flex-col gap-1 rounded-md border border-line bg-page p-4">
+              <span className="text-[28px] leading-[1.15] font-bold text-ink">
+                {stats.byStatus.interviewing}
+              </span>
+              <span className="text-xs text-ink-secondary">Interviewing</span>
             </div>
-            <div className={styles.statCard}>
-              <span className={styles.statValue}>{stats.byStatus.offer}</span>
-              <span className={styles.statLabel}>Offers</span>
+            <div className="flex flex-col gap-1 rounded-md border border-line bg-page p-4">
+              <span className="text-[28px] leading-[1.15] font-bold text-ink">
+                {stats.byStatus.offer}
+              </span>
+              <span className="text-xs text-ink-secondary">Offers</span>
             </div>
-            <div className={styles.statCard}>
-              <span className={styles.statValue}>{stats.responseRate}%</span>
-              <span className={styles.statLabel}>Response rate</span>
+            <div className="flex flex-col gap-1 rounded-md border border-line bg-page p-4">
+              <span className="text-[28px] leading-[1.15] font-bold text-ink">
+                {stats.responseRate}%
+              </span>
+              <span className="text-xs text-ink-secondary">Response rate</span>
             </div>
           </section>
 
           <VisualPipeline stats={stats} />
 
-          <div className={styles.twoCol}>
-            <section aria-label="Needs attention" className={styles.panel}>
-              <h2 className={styles.sectionTitle}>Needs attention</h2>
+          <div className="grid grid-cols-[1.1fr_1fr] items-start gap-6 max-[1024px]:grid-cols-1">
+            <section
+              aria-label="Needs attention"
+              className="flex flex-col gap-4 rounded-lg border border-line bg-page p-4"
+            >
+              <h2 className="text-[15px] font-semibold text-ink">Needs attention</h2>
 
               {stats.overdueFollowUps > 0 && (
-                <Link to="/applications?followUp=overdue" className={styles.overdueBanner}>
-                  <span className={styles.overdueBannerText}>
+                <Link
+                  to="/applications?followUp=overdue"
+                  className="flex items-center justify-between gap-3 rounded-md bg-danger-subtle p-3 text-[13px] font-medium text-danger hover:underline [&_svg]:block [&_svg]:shrink-0"
+                >
+                  <span className="inline-flex items-center gap-2">
                     <AlertCircle size={16} aria-hidden="true" />
                     <span>
                       {stats.overdueFollowUps}{' '}
@@ -131,19 +147,22 @@ export function DashboardPage() {
               )}
 
               {stats.upcomingFollowUps.length > 0 ? (
-                <ul className={styles.attentionList}>
+                <ul className="m-0 flex list-none flex-col p-0">
                   {stats.upcomingFollowUps.map((item) => {
                     const relative = formatRelativeFollowUp(item.followUpDate);
                     return (
-                      <li key={item.id} className={styles.attentionItem}>
-                        <Link to={`/applications/${item.id}`} className={styles.attentionLink}>
+                      <li key={item.id} className="border-t border-line first:border-t-0">
+                        <Link
+                          to={`/applications/${item.id}`}
+                          className="flex items-center justify-between gap-3 rounded px-2 py-3 hover:bg-hover"
+                        >
                           <div>
-                            <div className={styles.attentionCompany}>{item.company}</div>
-                            <div className={styles.attentionRole}>{item.role}</div>
+                            <div className="text-[13px] font-semibold text-ink">{item.company}</div>
+                            <div className="text-xs text-ink-secondary">{item.role}</div>
                           </div>
-                          <div className={styles.attentionRight}>
+                          <div className="flex shrink-0 items-center gap-2">
                             <StatusTag status={item.status} />
-                            <span className={styles.attentionDate}>
+                            <span className="text-xs text-ink-secondary">
                               {relative ? relative.text : formatDate(item.followUpDate)}
                             </span>
                           </div>
@@ -154,14 +173,21 @@ export function DashboardPage() {
                 </ul>
               ) : (
                 stats.overdueFollowUps === 0 && (
-                  <p className={styles.allCaughtUp}>You are all caught up on follow-ups.</p>
+                  <p className="text-[13px] text-ink-secondary">
+                    You are all caught up on follow-ups.
+                  </p>
                 )
               )}
             </section>
 
-            <section aria-label="Applications per week" className={styles.panel}>
-              <h2 className={styles.sectionTitle}>Applications per week (last 8 weeks)</h2>
-              <div className={styles.chartWrap}>
+            <section
+              aria-label="Applications per week"
+              className="flex flex-col gap-4 rounded-lg border border-line bg-page p-4"
+            >
+              <h2 className="text-[15px] font-semibold text-ink">
+                Applications per week (last 8 weeks)
+              </h2>
+              <div className="flex flex-col gap-2">
                 {(() => {
                   const maxCount = Math.max(
                     1,
@@ -174,7 +200,7 @@ export function DashboardPage() {
                   return (
                     <>
                       <svg
-                        className={styles.chartSvg}
+                        className="block h-[190px] w-full"
                         viewBox="0 0 400 180"
                         role="img"
                         aria-label={`Weekly applications for the last 8 weeks: ${chartSummary}`}

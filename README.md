@@ -26,7 +26,7 @@ A calm, private job application tracker built with the MERN stack and TypeScript
 
 - **Monorepo & Language**: npm workspaces (`server`, `client`), Node.js `20+`, TypeScript (`strict` mode)
 - **Backend (`server/`)**: Express 5, MongoDB + Mongoose, Zod, JWT (`jsonwebtoken`) + `bcrypt`, Helmet, CORS, `express-rate-limit`, Pino + `pino-http`
-- **Frontend (`client/`)**: React 19, Vite, TypeScript, React Router, TanStack Query, React Hook Form + `@hookform/resolvers` + Zod, Axios interceptors, CSS Variables + CSS Modules, `lucide-react`
+- **Frontend (`client/`)**: React 19, Vite, TypeScript, React Router, TanStack Query, React Hook Form + `@hookform/resolvers` + Zod, Axios interceptors, Tailwind CSS v4 (`@tailwindcss/vite`), `lucide-react`
 - **Testing**: Vitest, Supertest, `mongodb-memory-server`, React Testing Library, Mock Service Worker (MSW)
 - **Tooling & CI**: ESLint 10 flat config, Prettier, EditorConfig, Husky + `lint-staged`, GitHub Actions (`.github/workflows/ci.yml`)
 
@@ -78,13 +78,13 @@ applytrack/
     ├── .env.example
     └── src/
         ├── api/                  # Axios client & typed API modules
-        ├── components/ui/        # Accessible CSS-module UI primitives
+        ├── components/ui/        # Accessible Tailwind UI primitives
         ├── context/              # AuthProvider session restore & ToastProvider
         ├── features/             # auth, applications, dashboard, not-found
         ├── hooks/                # TanStack Query hooks, keyboard shortcuts, document title
         ├── layouts/              # AppLayout (responsive sidebar) & AuthLayout
         ├── lib/                  # Status constants & UTC-safe date formatters
-        ├── styles/               # tokens.css & globals.css
+        ├── styles/               # globals.css (Tailwind v4 entry + @theme tokens)
         └── routes.tsx            # PublicOnlyRoute & ProtectedRoute route tree
 ```
 

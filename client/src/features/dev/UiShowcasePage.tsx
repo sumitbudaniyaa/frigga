@@ -18,7 +18,6 @@ import {
   useToast,
 } from '../../components/ui';
 import { STATUSES } from '../../lib/constants';
-import styles from './UiShowcasePage.module.css';
 
 export function UiShowcasePage() {
   const toast = useToast();
@@ -26,17 +25,17 @@ export function UiShowcasePage() {
   const [confirmOpen, setConfirmOpen] = useState(false);
 
   return (
-    <div className={styles.page}>
-      <header className={styles.header}>
-        <h1 className={styles.title}>ApplyTrack UI Design System</h1>
-        <p className={styles.subtitle}>
+    <div className="flex flex-col gap-8">
+      <header className="border-b border-line pb-4">
+        <h1 className="text-[32px] leading-tight font-bold">ApplyTrack UI Design System</h1>
+        <p className="mt-1 text-[13px] text-ink-secondary">
           Minimal, document-style primitives and states for UI review.
         </p>
       </header>
 
-      <section className={styles.section}>
-        <h2 className={styles.sectionTitle}>Buttons & Spinner</h2>
-        <div className={styles.row}>
+      <section className="flex flex-col gap-3">
+        <h2 className="text-lg font-semibold">Buttons & Spinner</h2>
+        <div className="flex flex-wrap items-center gap-3">
           <Button variant="primary">Primary</Button>
           <Button variant="secondary">Secondary</Button>
           <Button variant="ghost">Ghost</Button>
@@ -54,9 +53,9 @@ export function UiShowcasePage() {
         </div>
       </section>
 
-      <section className={styles.section}>
-        <h2 className={styles.sectionTitle}>Status Tags & Badges</h2>
-        <div className={styles.row}>
+      <section className="flex flex-col gap-3">
+        <h2 className="text-lg font-semibold">Status Tags & Badges</h2>
+        <div className="flex flex-wrap items-center gap-3">
           {STATUSES.map((status) => (
             <StatusTag key={status} status={status} />
           ))}
@@ -64,9 +63,9 @@ export function UiShowcasePage() {
         </div>
       </section>
 
-      <section className={styles.section}>
-        <h2 className={styles.sectionTitle}>Form Controls</h2>
-        <div className={styles.grid}>
+      <section className="flex flex-col gap-3">
+        <h2 className="text-lg font-semibold">Form Controls</h2>
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-4">
           <FormField id="dev-company" label="Company" required hint="Employer name">
             <Input placeholder="e.g. Linear" />
           </FormField>
@@ -95,9 +94,9 @@ export function UiShowcasePage() {
         </FormField>
       </section>
 
-      <section className={styles.section}>
-        <h2 className={styles.sectionTitle}>Interactive Layers (Modal, Confirm, Toast, Menu)</h2>
-        <div className={styles.row}>
+      <section className="flex flex-col gap-3">
+        <h2 className="text-lg font-semibold">Interactive Layers (Modal, Confirm, Toast, Menu)</h2>
+        <div className="flex flex-wrap items-center gap-3">
           <Button variant="secondary" onClick={() => setModalOpen(true)}>
             Open Modal
           </Button>
@@ -131,10 +130,10 @@ export function UiShowcasePage() {
         </div>
       </section>
 
-      <section className={styles.section}>
-        <h2 className={styles.sectionTitle}>Async States (Skeleton, Empty, Error)</h2>
-        <div className={styles.grid}>
-          <div className={styles.skeletonGroup}>
+      <section className="flex flex-col gap-3">
+        <h2 className="text-lg font-semibold">Async States (Skeleton, Empty, Error)</h2>
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-4">
+          <div className="flex flex-col gap-2 rounded-md border border-line p-4">
             <Skeleton width="45%" height={20} />
             <Skeleton width="90%" height={14} />
             <Skeleton width="70%" height={14} />

@@ -1,5 +1,4 @@
 import { cloneElement, isValidElement, type ReactElement, type ReactNode } from 'react';
-import styles from './FormField.module.css';
 
 export interface FormFieldProps {
   id: string;
@@ -26,23 +25,23 @@ export function FormField({ id, label, required = false, hint, error, children }
   }
 
   return (
-    <div className={styles.field}>
-      <label htmlFor={id} className={styles.label}>
+    <div className="flex flex-col gap-1">
+      <label htmlFor={id} className="text-[13px] font-medium text-ink-secondary">
         {label}
         {required && (
-          <span className={styles.required} aria-hidden="true">
+          <span className="ml-0.5 text-danger" aria-hidden="true">
             *
           </span>
         )}
       </label>
       {control}
       {error && (
-        <p id={errorId} role="alert" className={styles.error}>
+        <p id={errorId} role="alert" className="text-xs text-danger">
           {error}
         </p>
       )}
       {!error && hint && (
-        <p id={hintId} className={styles.hint}>
+        <p id={hintId} className="text-xs text-ink-tertiary">
           {hint}
         </p>
       )}

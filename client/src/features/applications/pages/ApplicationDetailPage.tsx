@@ -20,7 +20,6 @@ import { useDocumentTitle } from '../../../hooks/useDocumentTitle';
 import { STATUSES, STATUS_META, type ApplicationStatus } from '../../../lib/constants';
 import { formatDate, formatDateTime, formatRelativeFollowUp } from '../../../lib/format';
 import { isHttpUrl } from '../application.schema';
-import styles from './ApplicationDetailPage.module.css';
 
 export function ApplicationDetailPage() {
   const { id = '' } = useParams<{ id: string }>();
@@ -61,7 +60,7 @@ export function ApplicationDetailPage() {
 
   if (isLoading) {
     return (
-      <div className={styles.page} aria-label="Loading application details">
+      <div className="flex flex-col gap-8" aria-label="Loading application details">
         <Skeleton width={160} height={18} />
         <Skeleton width="55%" height={40} />
         <Skeleton width="35%" height={22} />
@@ -72,8 +71,11 @@ export function ApplicationDetailPage() {
 
   if (isError || !application) {
     return (
-      <div className={styles.page}>
-        <Link to="/applications" className={styles.backLink}>
+      <div className="flex flex-col gap-8">
+        <Link
+          to="/applications"
+          className="inline-flex w-fit items-center gap-1 text-[13px] text-ink-secondary hover:text-ink"
+        >
           <ArrowLeft size={15} aria-hidden="true" />
           <span>Back to applications</span>
         </Link>
@@ -94,19 +96,22 @@ export function ApplicationDetailPage() {
     application.jobUrl && isHttpUrl(application.jobUrl) ? application.jobUrl : null;
 
   return (
-    <div className={styles.page}>
-      <Link to="/applications" className={styles.backLink}>
+    <div className="flex flex-col gap-8">
+      <Link
+        to="/applications"
+        className="inline-flex w-fit items-center gap-1 text-[13px] text-ink-secondary hover:text-ink"
+      >
         <ArrowLeft size={15} aria-hidden="true" />
         <span>Back to applications</span>
       </Link>
 
-      <header className={styles.header}>
+      <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className={styles.company}>{application.company}</h1>
-          <p className={styles.role}>{application.role}</p>
+          <h1 className="text-[36px] leading-[1.2] font-bold">{application.company}</h1>
+          <p className="mt-1 text-lg text-ink-secondary">{application.role}</p>
         </div>
 
-        <div className={styles.headerActions}>
+        <div className="flex items-center gap-2">
           <Button
             variant="secondary"
             onClick={() => navigate(`/applications/${application.id}/edit`)}
@@ -121,14 +126,14 @@ export function ApplicationDetailPage() {
         </div>
       </header>
 
-      <section aria-label="Application properties" className={styles.properties}>
-        <div className={styles.propRow}>
-          <span className={styles.propLabel}>Status</span>
-          <div className={styles.propValue}>
+      <section aria-label="Application properties" className="flex flex-col border-y border-line">
+        <div className="grid min-h-10 grid-cols-[180px_1fr] items-center gap-4 border-b border-line py-2 last:border-b-0 max-[640px]:grid-cols-1 max-[640px]:gap-1">
+          <span className="text-[13px] text-ink-secondary">Status</span>
+          <div className="flex flex-wrap items-center gap-3 text-[13px] text-ink">
             <StatusTag status={application.status} />
             <Select
               aria-label="Change status"
-              className={styles.statusSelect}
+              className="!h-[30px] !max-w-[180px]"
               value={application.status}
               disabled={updateMutation.isPending}
               onChange={(event) => handleStatusChange(event.target.value as ApplicationStatus)}
@@ -142,99 +147,110 @@ export function ApplicationDetailPage() {
           </div>
         </div>
 
-        <div className={styles.propRow}>
-          <span className={styles.propLabel}>Location</span>
-          <div className={styles.propValue}>
-            {application.location || <span className={styles.muted}>—</span>}
+        <div className="grid min-h-10 grid-cols-[180px_1fr] items-center gap-4 border-b border-line py-2 last:border-b-0 max-[640px]:grid-cols-1 max-[640px]:gap-1">
+          <span className="text-[13px] text-ink-secondary">Location</span>
+          <div className="flex flex-wrap items-center gap-3 text-[13px] text-ink">
+            {application.location || <span className="text-ink-tertiary">—</span>}
           </div>
         </div>
 
-        <div className={styles.propRow}>
-          <span className={styles.propLabel}>Job posting</span>
-          <div className={styles.propValue}>
+        <div className="grid min-h-10 grid-cols-[180px_1fr] items-center gap-4 border-b border-line py-2 last:border-b-0 max-[640px]:grid-cols-1 max-[640px]:gap-1">
+          <span className="text-[13px] text-ink-secondary">Job posting</span>
+          <div className="flex flex-wrap items-center gap-3 text-[13px] text-ink">
             {safeJobUrl ? (
               <a
                 href={safeJobUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={styles.externalLink}
+                className="inline-flex items-center gap-1 font-medium text-accent hover:underline"
               >
                 <span>Open job posting</span>
                 <ExternalLink size={14} aria-hidden="true" />
               </a>
             ) : (
-              <span className={styles.muted}>—</span>
+              <span className="text-ink-tertiary">—</span>
             )}
           </div>
         </div>
 
-        <div className={styles.propRow}>
-          <span className={styles.propLabel}>Source</span>
-          <div className={styles.propValue}>
-            {application.source || <span className={styles.muted}>—</span>}
+        <div className="grid min-h-10 grid-cols-[180px_1fr] items-center gap-4 border-b border-line py-2 last:border-b-0 max-[640px]:grid-cols-1 max-[640px]:gap-1">
+          <span className="text-[13px] text-ink-secondary">Source</span>
+          <div className="flex flex-wrap items-center gap-3 text-[13px] text-ink">
+            {application.source || <span className="text-ink-tertiary">—</span>}
           </div>
         </div>
 
-        <div className={styles.propRow}>
-          <span className={styles.propLabel}>Salary</span>
-          <div className={styles.propValue}>
-            {application.salary || <span className={styles.muted}>—</span>}
+        <div className="grid min-h-10 grid-cols-[180px_1fr] items-center gap-4 border-b border-line py-2 last:border-b-0 max-[640px]:grid-cols-1 max-[640px]:gap-1">
+          <span className="text-[13px] text-ink-secondary">Salary</span>
+          <div className="flex flex-wrap items-center gap-3 text-[13px] text-ink">
+            {application.salary || <span className="text-ink-tertiary">—</span>}
           </div>
         </div>
 
-        <div className={styles.propRow}>
-          <span className={styles.propLabel}>Applied date</span>
-          <div className={styles.propValue}>{formatDate(application.appliedDate)}</div>
+        <div className="grid min-h-10 grid-cols-[180px_1fr] items-center gap-4 border-b border-line py-2 last:border-b-0 max-[640px]:grid-cols-1 max-[640px]:gap-1">
+          <span className="text-[13px] text-ink-secondary">Applied date</span>
+          <div className="flex flex-wrap items-center gap-3 text-[13px] text-ink">
+            {formatDate(application.appliedDate)}
+          </div>
         </div>
 
-        <div className={styles.propRow}>
-          <span className={styles.propLabel}>Follow-up date</span>
-          <div className={styles.propValue}>
+        <div className="grid min-h-10 grid-cols-[180px_1fr] items-center gap-4 border-b border-line py-2 last:border-b-0 max-[640px]:grid-cols-1 max-[640px]:gap-1">
+          <span className="text-[13px] text-ink-secondary">Follow-up date</span>
+          <div className="flex flex-wrap items-center gap-3 text-[13px] text-ink">
             <span>{formatDate(application.followUpDate)}</span>
             {isActive && relativeFollowUp?.tone === 'overdue' && (
-              <span className={styles.overdue}>{relativeFollowUp.text}</span>
+              <span className="text-xs font-medium text-danger">{relativeFollowUp.text}</span>
             )}
             {isActive &&
               (relativeFollowUp?.tone === 'today' || relativeFollowUp?.tone === 'upcoming') && (
-                <span className={styles.soon}>{relativeFollowUp.text}</span>
+                <span className="text-xs font-medium text-accent">{relativeFollowUp.text}</span>
               )}
           </div>
         </div>
 
-        <div className={styles.propRow}>
-          <span className={styles.propLabel}>Last updated</span>
-          <div className={styles.propValue}>{formatDateTime(application.updatedAt)}</div>
+        <div className="grid min-h-10 grid-cols-[180px_1fr] items-center gap-4 border-b border-line py-2 last:border-b-0 max-[640px]:grid-cols-1 max-[640px]:gap-1">
+          <span className="text-[13px] text-ink-secondary">Last updated</span>
+          <div className="flex flex-wrap items-center gap-3 text-[13px] text-ink">
+            {formatDateTime(application.updatedAt)}
+          </div>
         </div>
       </section>
 
-      <section className={styles.section}>
-        <h2 className={styles.sectionTitle}>Notes</h2>
+      <section className="flex flex-col gap-3">
+        <h2 className="text-[15px] font-semibold">Notes</h2>
         {application.notes ? (
-          <div className={styles.notes}>{application.notes}</div>
+          <div className="rounded-md bg-subtle p-4 text-[15px] whitespace-pre-wrap">
+            {application.notes}
+          </div>
         ) : (
-          <p className={styles.muted}>No notes added yet.</p>
+          <p className="text-ink-tertiary">No notes added yet.</p>
         )}
       </section>
 
-      <section className={styles.section}>
-        <h2 className={styles.sectionTitle}>Status timeline</h2>
+      <section className="flex flex-col gap-3">
+        <h2 className="text-[15px] font-semibold">Status timeline</h2>
         {application.statusHistory && application.statusHistory.length > 0 ? (
-          <ul className={styles.timeline}>
+          <ul className="m-0 flex list-none flex-col gap-3 p-0">
             {application.statusHistory.map((entry, index) => (
               <li
                 key={`${entry.status}-${entry.changedAt}-${index}`}
-                className={styles.timelineItem}
+                className="flex items-center justify-between gap-3 border-l-2 border-line pl-4"
               >
-                <div className={styles.timelineLeft}>
-                  <span className={styles.timelineDot} aria-hidden="true" />
+                <div className="flex items-center gap-3">
+                  <span
+                    className="-ml-[21px] h-2 w-2 shrink-0 rounded-full bg-accent"
+                    aria-hidden="true"
+                  />
                   <StatusTag status={entry.status} />
                 </div>
-                <span className={styles.timelineDate}>{formatDateTime(entry.changedAt)}</span>
+                <span className="text-xs text-ink-secondary">
+                  {formatDateTime(entry.changedAt)}
+                </span>
               </li>
             ))}
           </ul>
         ) : (
-          <p className={styles.muted}>No status transitions recorded yet.</p>
+          <p className="text-ink-tertiary">No status transitions recorded yet.</p>
         )}
       </section>
 

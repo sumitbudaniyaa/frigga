@@ -21,7 +21,6 @@ import {
   type ApplicationStatus,
 } from '../../../lib/constants';
 import { formatDate, formatRelativeFollowUp } from '../../../lib/format';
-import styles from './ApplicationsPage.module.css';
 
 const DEFAULT_SORT = '-updatedAt';
 const PAGE_LIMIT = 20;
@@ -111,11 +110,11 @@ export function ApplicationsPage() {
   const pagination = data?.pagination;
 
   return (
-    <div className={styles.page}>
-      <header className={styles.header}>
+    <div className="flex flex-col gap-6">
+      <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className={styles.title}>Applications</h1>
-          <p className={styles.subtitle}>
+          <h1 className="text-[32px] leading-tight font-bold">Applications</h1>
+          <p className="mt-1 text-[13px] text-ink-secondary">
             Track every application, filter your pipeline, and stay ahead of follow-ups.
           </p>
         </div>
@@ -125,7 +124,7 @@ export function ApplicationsPage() {
         </Button>
       </header>
 
-      <div className={styles.toolbar}>
+      <div className="grid grid-cols-[minmax(220px,1.5fr)_repeat(3,minmax(150px,1fr))] gap-3 max-[900px]:grid-cols-2 max-[768px]:grid-cols-1">
         <Input
           ref={searchInputRef}
           aria-label="Search applications"
@@ -177,9 +176,12 @@ export function ApplicationsPage() {
       </div>
 
       {isLoading && (
-        <div className={styles.skeletonList} aria-label="Loading applications">
+        <div className="flex flex-col gap-3" aria-label="Loading applications">
           {Array.from({ length: 5 }).map((_, index) => (
-            <div key={index} className={styles.skeletonRow}>
+            <div
+              key={index}
+              className="grid grid-cols-[1.5fr_1.5fr_1fr_1fr_1fr] gap-4 border-b border-line py-3"
+            >
               <Skeleton height={18} width="70%" />
               <Skeleton height={18} width="80%" />
               <Skeleton height={18} width="60%" />
@@ -249,17 +251,52 @@ export function ApplicationsPage() {
 
       {!isLoading && !isError && items.length > 0 && (
         <>
-          <div className={styles.tableWrap}>
-            <table className={styles.table}>
+          <div className="overflow-x-auto border-t border-line max-[768px]:hidden">
+            <table className="w-full border-collapse text-left">
               <thead>
                 <tr>
-                  <th scope="col">Company</th>
-                  <th scope="col">Role</th>
-                  <th scope="col">Location</th>
-                  <th scope="col">Status</th>
-                  <th scope="col">Applied</th>
-                  <th scope="col">Follow-up</th>
-                  <th scope="col">Updated</th>
+                  <th
+                    scope="col"
+                    className="border-b border-line p-3 text-xs font-medium whitespace-nowrap text-ink-secondary"
+                  >
+                    Company
+                  </th>
+                  <th
+                    scope="col"
+                    className="border-b border-line p-3 text-xs font-medium whitespace-nowrap text-ink-secondary"
+                  >
+                    Role
+                  </th>
+                  <th
+                    scope="col"
+                    className="border-b border-line p-3 text-xs font-medium whitespace-nowrap text-ink-secondary"
+                  >
+                    Location
+                  </th>
+                  <th
+                    scope="col"
+                    className="border-b border-line p-3 text-xs font-medium whitespace-nowrap text-ink-secondary"
+                  >
+                    Status
+                  </th>
+                  <th
+                    scope="col"
+                    className="border-b border-line p-3 text-xs font-medium whitespace-nowrap text-ink-secondary"
+                  >
+                    Applied
+                  </th>
+                  <th
+                    scope="col"
+                    className="border-b border-line p-3 text-xs font-medium whitespace-nowrap text-ink-secondary"
+                  >
+                    Follow-up
+                  </th>
+                  <th
+                    scope="col"
+                    className="border-b border-line p-3 text-xs font-medium whitespace-nowrap text-ink-secondary"
+                  >
+                    Updated
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -271,7 +308,7 @@ export function ApplicationsPage() {
                   return (
                     <tr
                       key={item.id}
-                      className={styles.row}
+                      className="cursor-pointer transition-colors duration-100 hover:bg-hover"
                       onClick={(event) => {
                         const target = event.target as HTMLElement;
                         if (target.closest('a, button')) {
@@ -280,34 +317,51 @@ export function ApplicationsPage() {
                         navigate(`/applications/${item.id}`);
                       }}
                     >
-                      <td>
-                        <Link to={`/applications/${item.id}`} className={styles.companyLink}>
+                      <td className="border-b border-line p-3 align-middle text-[13px]">
+                        <Link
+                          to={`/applications/${item.id}`}
+                          className="font-semibold text-ink hover:text-accent"
+                        >
                           {item.company}
                         </Link>
                       </td>
-                      <td>{item.role}</td>
-                      <td className={styles.muted}>{item.location || '—'}</td>
-                      <td>
+                      <td className="border-b border-line p-3 align-middle text-[13px]">
+                        {item.role}
+                      </td>
+                      <td className="border-b border-line p-3 align-middle text-[13px] text-ink-secondary">
+                        {item.location || '—'}
+                      </td>
+                      <td className="border-b border-line p-3 align-middle text-[13px]">
                         <StatusTag status={item.status} />
                       </td>
-                      <td className={styles.muted}>{formatDate(item.appliedDate)}</td>
-                      <td>
+                      <td className="border-b border-line p-3 align-middle text-[13px] text-ink-secondary">
+                        {formatDate(item.appliedDate)}
+                      </td>
+                      <td className="border-b border-line p-3 align-middle text-[13px]">
                         {item.followUpDate ? (
-                          <div className={styles.followUpCell}>
-                            <span className={styles.muted}>{formatDate(item.followUpDate)}</span>
+                          <div className="flex flex-col gap-0.5">
+                            <span className="text-ink-secondary">
+                              {formatDate(item.followUpDate)}
+                            </span>
                             {showFollowUpHighlight && relative?.tone === 'overdue' && (
-                              <span className={styles.followUpOverdue}>{relative.text}</span>
+                              <span className="text-xs font-medium text-danger">
+                                {relative.text}
+                              </span>
                             )}
                             {showFollowUpHighlight &&
                               (relative?.tone === 'today' || relative?.tone === 'upcoming') && (
-                                <span className={styles.followUpSoon}>{relative.text}</span>
+                                <span className="text-xs font-medium text-accent">
+                                  {relative.text}
+                                </span>
                               )}
                           </div>
                         ) : (
-                          <span className={styles.muted}>—</span>
+                          <span className="text-ink-secondary">—</span>
                         )}
                       </td>
-                      <td className={styles.muted}>{formatDate(item.updatedAt)}</td>
+                      <td className="border-b border-line p-3 align-middle text-[13px] text-ink-secondary">
+                        {formatDate(item.updatedAt)}
+                      </td>
                     </tr>
                   );
                 })}
@@ -315,19 +369,23 @@ export function ApplicationsPage() {
             </table>
           </div>
 
-          <div className={styles.mobileCards}>
+          <div className="hidden flex-col gap-3 max-[768px]:flex">
             {items.map((item) => {
               const relative = formatRelativeFollowUp(item.followUpDate);
               return (
-                <Link key={item.id} to={`/applications/${item.id}`} className={styles.card}>
-                  <div className={styles.cardTop}>
+                <Link
+                  key={item.id}
+                  to={`/applications/${item.id}`}
+                  className="flex flex-col gap-2 rounded-md border border-line bg-page p-4 hover:bg-subtle"
+                >
+                  <div className="flex items-start justify-between gap-2">
                     <div>
-                      <div className={styles.cardCompany}>{item.company}</div>
-                      <div className={styles.cardRole}>{item.role}</div>
+                      <div className="font-semibold text-ink">{item.company}</div>
+                      <div className="text-[13px] text-ink-secondary">{item.role}</div>
                     </div>
                     <StatusTag status={item.status} />
                   </div>
-                  <div className={styles.cardMeta}>
+                  <div className="flex flex-wrap gap-3 text-xs text-ink-secondary">
                     {item.location && <span>{item.location}</span>}
                     {item.appliedDate && <span>Applied {formatDate(item.appliedDate)}</span>}
                     {item.followUpDate && (
@@ -343,13 +401,16 @@ export function ApplicationsPage() {
           </div>
 
           {pagination && (
-            <nav aria-label="Pagination" className={styles.pagination}>
-              <p className={styles.pageInfo}>
+            <nav
+              aria-label="Pagination"
+              className="flex flex-wrap items-center justify-between gap-3 pt-2"
+            >
+              <p className="text-[13px] text-ink-secondary">
                 Showing page {pagination.page} of {Math.max(1, pagination.totalPages)} (
                 {pagination.total} total)
               </p>
               {pagination.totalPages > 1 && (
-                <div className={styles.pageButtons}>
+                <div className="flex items-center gap-2">
                   <Button
                     variant="secondary"
                     size="sm"

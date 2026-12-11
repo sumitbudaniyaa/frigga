@@ -14,7 +14,6 @@ import { useApplications, useUpdateApplication } from '../../../hooks/useApplica
 import { useDocumentTitle } from '../../../hooks/useDocumentTitle';
 import { STATUSES, STATUS_META, type ApplicationStatus } from '../../../lib/constants';
 import { formatDate, formatRelativeFollowUp } from '../../../lib/format';
-import styles from './BoardPage.module.css';
 
 export function BoardPage() {
   useDocumentTitle('Board');
@@ -38,11 +37,11 @@ export function BoardPage() {
   };
 
   return (
-    <div className={styles.page}>
-      <header className={styles.header}>
+    <div className="flex flex-col gap-6">
+      <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className={styles.title}>Board</h1>
-          <p className={styles.subtitle}>
+          <h1 className="text-[32px] leading-tight font-bold">Board</h1>
+          <p className="mt-1 text-[13px] text-ink-secondary">
             Scan your pipeline across stages and update application statuses quickly.
           </p>
         </div>
@@ -53,10 +52,16 @@ export function BoardPage() {
       </header>
 
       {isLoading && (
-        <div className={styles.board} aria-label="Loading board">
+        <div
+          className="grid grid-cols-6 gap-3 overflow-x-auto pb-4 [scroll-snap-type:x_proximity]"
+          aria-label="Loading board"
+        >
           {STATUSES.map((status) => (
-            <div key={status} className={styles.column}>
-              <div className={styles.columnHeader}>
+            <div
+              key={status}
+              className="flex min-h-[360px] min-w-[220px] snap-start flex-col gap-2 rounded-lg border border-line bg-subtle p-3"
+            >
+              <div className="flex items-center justify-between gap-2 pb-2">
                 <StatusTag status={status} />
               </div>
               <Skeleton height={76} />
@@ -92,31 +97,33 @@ export function BoardPage() {
       {!isLoading && !isError && items.length > 0 && (
         <>
           {data && data.pagination.total > items.length && (
-            <p role="status" className={styles.truncationNotice}>
+            <p role="status" className="text-xs text-ink-secondary">
               Showing the {items.length} most recently updated applications (of{' '}
               {data.pagination.total} total).{' '}
-              <Link to="/applications" className={styles.truncationLink}>
+              <Link to="/applications" className="font-medium text-accent hover:underline">
                 View all in Applications
               </Link>
             </p>
           )}
-          <div className={styles.board}>
+          <div className="grid grid-cols-[repeat(6,minmax(220px,1fr))] gap-3 overflow-x-auto pb-4 [scroll-snap-type:x_proximity]">
             {STATUSES.map((status) => {
               const columnItems = items.filter((item) => item.status === status);
               return (
                 <section
                   key={status}
                   aria-label={`${STATUS_META[status].label} column`}
-                  className={styles.column}
+                  className="flex min-h-[360px] snap-start flex-col gap-2 rounded-lg border border-line bg-subtle p-3"
                 >
-                  <div className={styles.columnHeader}>
+                  <div className="flex items-center justify-between gap-2 pb-2">
                     <StatusTag status={status} />
-                    <span className={styles.count}>{columnItems.length}</span>
+                    <span className="text-xs font-medium text-ink-tertiary">
+                      {columnItems.length}
+                    </span>
                   </div>
 
-                  <div className={styles.cards}>
+                  <div className="flex flex-col gap-2">
                     {columnItems.length === 0 ? (
-                      <p className={styles.emptyColumn}>Empty</p>
+                      <p className="px-2 py-4 text-center text-xs text-ink-tertiary">Empty</p>
                     ) : (
                       columnItems.map((item) => {
                         const relative = formatRelativeFollowUp(item.followUpDate);
@@ -124,9 +131,15 @@ export function BoardPage() {
                           item.status === 'applied' || item.status === 'interviewing';
 
                         return (
-                          <article key={item.id} className={styles.card}>
-                            <div className={styles.cardTop}>
-                              <Link to={`/applications/${item.id}`} className={styles.companyLink}>
+                          <article
+                            key={item.id}
+                            className="flex flex-col gap-1 rounded-md border border-line bg-page p-3 hover:border-line-hover"
+                          >
+                            <div className="flex items-start justify-between gap-2">
+                              <Link
+                                to={`/applications/${item.id}`}
+                                className="text-[13px] font-semibold text-ink hover:text-accent"
+                              >
                                 {item.company}
                               </Link>
                               <Menu
@@ -139,14 +152,14 @@ export function BoardPage() {
                                 }))}
                               />
                             </div>
-                            <p className={styles.role}>{item.role}</p>
+                            <p className="text-xs text-ink-secondary">{item.role}</p>
                             {item.followUpDate && (
                               <p
-                                className={`${styles.followUp} ${
+                                className={`mt-1 text-xs ${
                                   isActive && relative?.tone === 'overdue'
-                                    ? styles.followUpOverdue
-                                    : ''
-                                }`.trim()}
+                                    ? 'font-medium text-danger'
+                                    : 'text-ink-tertiary'
+                                }`}
                               >
                                 Follow-up {formatDate(item.followUpDate)}
                                 {relative ? ` · ${relative.text}` : ''}

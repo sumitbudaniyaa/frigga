@@ -4,7 +4,6 @@ import { Link } from 'react-router-dom';
 import type { ApplicationStats } from '../../../api/applications';
 import { StatusTag } from '../../../components/ui';
 import { STATUSES, STATUS_META, type ApplicationStatus } from '../../../lib/constants';
-import styles from './VisualPipeline.module.css';
 
 const TOTAL_SVG_HEIGHT = 288;
 const ROW_HEIGHT = TOTAL_SVG_HEIGHT / STATUSES.length; // 48px per stage row
@@ -107,11 +106,14 @@ export function VisualPipeline({ stats }: VisualPipelineProps) {
     .join(', ');
 
   return (
-    <section aria-label="Visual pipeline" className={styles.panel}>
-      <div className={styles.headerRow}>
+    <section
+      aria-label="Visual pipeline"
+      className="flex flex-col gap-4 rounded-lg border border-line bg-page p-4"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className={styles.sectionTitle}>Pipeline flow</h2>
-          <p className={styles.sectionSubtitle}>
+          <h2 className="text-[15px] font-semibold text-ink">Pipeline flow</h2>
+          <p className="mt-0.5 text-xs text-ink-secondary">
             {hoveredStatus
               ? `${STATUS_META[hoveredStatus].label}: ${stats.byStatus[hoveredStatus]} of ${stats.total} (${
                   stats.total === 0
@@ -122,32 +124,41 @@ export function VisualPipeline({ stats }: VisualPipelineProps) {
           </p>
         </div>
 
-        <div className={styles.headerLinks}>
-          <Link to="/board" className={styles.headerLink}>
+        <div className="inline-flex items-center gap-4">
+          <Link
+            to="/board"
+            className="inline-flex items-center gap-1 text-xs font-medium text-ink-secondary transition-colors duration-150 hover:text-accent [&_svg]:block [&_svg]:shrink-0"
+          >
             <span>Board</span>
             <ArrowRight size={14} aria-hidden="true" />
           </Link>
-          <Link to="/applications" className={styles.headerLink}>
+          <Link
+            to="/applications"
+            className="inline-flex items-center gap-1 text-xs font-medium text-ink-secondary transition-colors duration-150 hover:text-accent [&_svg]:block [&_svg]:shrink-0"
+          >
             <span>List</span>
             <ArrowRight size={14} aria-hidden="true" />
           </Link>
         </div>
       </div>
 
-      <div className={styles.scrollWrap}>
-        <div className={styles.diagram}>
+      <div className="w-full overflow-x-auto">
+        <div className="grid h-[288px] min-w-[524px] grid-cols-[112px_minmax(180px,1fr)_232px] items-center">
           {/* Single incoming trunk pipe representing all applications */}
-          <div className={styles.sourceColumn}>
-            <Link to="/applications" className={styles.sourcePipe}>
-              <span className={styles.sourceCount}>{stats.total}</span>
-              <span className={styles.sourceLabel}>Total</span>
+          <div className="flex h-[288px] items-center">
+            <Link
+              to="/applications"
+              className="flex h-[120px] w-full flex-col items-center justify-center rounded-l-md border border-r-0 border-line bg-subtle p-2 transition-colors duration-150 hover:bg-hover"
+            >
+              <span className="text-[26px] leading-[1.1] font-bold text-ink">{stats.total}</span>
+              <span className="mt-0.5 text-xs text-ink-secondary">Total</span>
             </Link>
           </div>
 
           {/* Dividing Sankey flow ribbons */}
-          <div className={styles.flowColumn}>
+          <div className="h-[288px] min-w-0">
             <svg
-              className={styles.flowSvg}
+              className="block h-[288px] w-full"
               viewBox={`0 0 300 ${TOTAL_SVG_HEIGHT}`}
               preserveAspectRatio="none"
               role="img"
@@ -181,7 +192,7 @@ export function VisualPipeline({ stats }: VisualPipelineProps) {
                     strokeOpacity={isActive ? 0.55 : 0.22}
                     strokeWidth={isActive ? 1.5 : 1}
                     opacity={isMuted ? 0.25 : isActive ? 1 : 0.88}
-                    className={styles.ribbon}
+                    className="transition-opacity duration-150"
                     onMouseEnter={() => setHoveredStatus(branch.status)}
                     onMouseLeave={() => setHoveredStatus(null)}
                   />
@@ -191,7 +202,7 @@ export function VisualPipeline({ stats }: VisualPipelineProps) {
           </div>
 
           {/* Stage endpoints dividing out of the trunk */}
-          <div className={styles.targetsColumn}>
+          <div className="flex h-[288px] flex-col">
             {branches.map((branch) => {
               const meta = STATUS_META[branch.status];
               const isActive = hoveredStatus === branch.status;
@@ -201,9 +212,9 @@ export function VisualPipeline({ stats }: VisualPipelineProps) {
                 <Link
                   key={branch.status}
                   to={`/applications?status=${branch.status}`}
-                  className={`${styles.targetRow} ${isActive ? styles.targetRowActive : ''} ${
-                    isMuted ? styles.targetRowMuted : ''
-                  }`.trim()}
+                  className={`flex h-12 items-center gap-2 rounded-r-md pr-2 transition-[background-color,opacity] duration-150 hover:bg-hover ${
+                    isActive ? 'bg-hover' : ''
+                  } ${isMuted ? 'opacity-45' : ''}`.trim()}
                   aria-label={`${meta.label}: ${branch.count} (${branch.percent}%)`}
                   onMouseEnter={() => setHoveredStatus(branch.status)}
                   onMouseLeave={() => setHoveredStatus(null)}
@@ -211,17 +222,19 @@ export function VisualPipeline({ stats }: VisualPipelineProps) {
                   onBlur={() => setHoveredStatus(null)}
                 >
                   <span
-                    className={styles.targetCap}
+                    className="h-[30px] w-1.5 shrink-0 rounded-r"
                     style={{
                       backgroundColor: branch.count > 0 ? meta.text : 'var(--color-border-hover)',
                     }}
                     aria-hidden="true"
                   />
-                  <span className={styles.targetContent}>
+                  <span className="flex min-w-0 flex-1 items-center justify-between gap-2">
                     <StatusTag status={branch.status} />
-                    <span className={styles.targetStats}>
-                      <strong className={styles.targetCount}>{branch.count}</strong>
-                      <span className={styles.targetPercent}>{branch.percent}%</span>
+                    <span className="inline-flex shrink-0 items-baseline gap-2">
+                      <strong className="text-[13px] font-bold text-ink">{branch.count}</strong>
+                      <span className="w-8 text-right text-xs text-ink-tertiary">
+                        {branch.percent}%
+                      </span>
                     </span>
                   </span>
                 </Link>

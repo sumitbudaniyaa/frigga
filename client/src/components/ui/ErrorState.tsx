@@ -1,6 +1,5 @@
 import { AlertTriangle } from 'lucide-react';
 import { Button } from './Button';
-import styles from './State.module.css';
 
 export interface ErrorStateProps {
   title?: string;
@@ -16,14 +15,17 @@ export function ErrorState({
   retryLabel = 'Try again',
 }: ErrorStateProps) {
   return (
-    <div role="alert" className={styles.state}>
-      <div className={`${styles.icon} ${styles.errorIcon}`}>
+    <div
+      role="alert"
+      className="flex flex-col items-center justify-center rounded-lg border border-dashed border-line bg-subtle px-6 py-12 text-center"
+    >
+      <div className="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-md border border-line bg-page text-danger">
         <AlertTriangle size={20} aria-hidden="true" />
       </div>
-      <h3 className={styles.title}>{title}</h3>
-      <p className={styles.description}>{message}</p>
+      <h3 className="text-[15px] font-semibold text-ink">{title}</h3>
+      <p className="mt-1 max-w-[400px] text-[13px] text-ink-secondary">{message}</p>
       {onRetry && (
-        <div className={styles.action}>
+        <div className="mt-4">
           <Button variant="secondary" onClick={onRetry}>
             {retryLabel}
           </Button>

@@ -1,6 +1,5 @@
 import { X } from 'lucide-react';
 import { useEffect, useId, useRef, type ReactNode } from 'react';
-import styles from './Modal.module.css';
 
 export interface ModalProps {
   open: boolean;
@@ -91,7 +90,7 @@ export function Modal({ open, onClose, title, description, children, footer }: M
 
   return (
     <div
-      className={styles.backdrop}
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-backdrop p-4"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) {
           onClose();
@@ -105,15 +104,15 @@ export function Modal({ open, onClose, title, description, children, footer }: M
         aria-labelledby={titleId}
         aria-describedby={description ? descriptionId : undefined}
         tabIndex={-1}
-        className={styles.dialog}
+        className="max-h-[calc(100vh-32px)] w-full max-w-[460px] overflow-y-auto rounded-lg bg-page p-6 shadow-floating outline-none"
       >
-        <div className={styles.header}>
-          <h2 id={titleId} className={styles.title}>
+        <div className="flex items-start justify-between gap-3">
+          <h2 id={titleId} className="text-lg leading-tight font-semibold text-ink">
             {title}
           </h2>
           <button
             type="button"
-            className={styles.closeButton}
+            className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded border-none bg-transparent text-ink-secondary hover:bg-hover hover:text-ink"
             aria-label="Close dialog"
             onClick={onClose}
           >
@@ -121,12 +120,12 @@ export function Modal({ open, onClose, title, description, children, footer }: M
           </button>
         </div>
         {description && (
-          <p id={descriptionId} className={styles.description}>
+          <p id={descriptionId} className="mt-2 text-[13px] text-ink-secondary">
             {description}
           </p>
         )}
-        {children && <div className={styles.body}>{children}</div>}
-        {footer && <div className={styles.footer}>{footer}</div>}
+        {children && <div className="mt-4">{children}</div>}
+        {footer && <div className="mt-6 flex items-center justify-end gap-2">{footer}</div>}
       </div>
     </div>
   );
