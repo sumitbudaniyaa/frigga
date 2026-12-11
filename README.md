@@ -1,80 +1,86 @@
 # ApplyTrack
 
-> **Release**: `1.0.0` — MVP complete and verified (`51` server tests + `29` client tests = `80` automated tests passing).
+A calm, private job application tracker built with the MERN stack and TypeScript (strict mode). ApplyTrack gives individual job seekers one clean workspace to log every application, track status transitions, manage follow-up reminders, and visualize their hiring pipeline end-to-end.
 
 ![ApplyTrack Dashboard](assets/dashboard.png)
 
 ---
 
-## Problem
+## 1. Features and Functionality
 
-Job seekers apply to dozens of roles across multiple job boards and spreadsheets and quickly lose track of where they applied, which companies responded, upcoming interviews, and overdue follow-ups. **ApplyTrack** provides one private, quiet workspace to log every application, move it cleanly through a hiring pipeline, and highlight at a glance what needs attention today.
-
----
-
-## Core Features (MVP)
-
-- **Private Authentication**: Register, login, logout, persistent session restore via `/api/auth/me`, and strict per-user data isolation.
-- **Applications CRUD**: Track company, role, location, job URL (`http`/`https` validated), source, salary, status, applied date, follow-up date, and markdown-free notes (max 2,000 chars).
-- **Status Pipeline & Server-Side History**: `wishlist` → `applied` → `interviewing` → `offer` / `rejected` / `withdrawn`. Every status transition appends an entry to `statusHistory`, and transitioning to `applied` auto-fills `appliedDate` if omitted.
-- **List View**: URL-synced debounced search (`company` / `role` / `location`), status & follow-up (`overdue` / `upcoming`) filters, sortable columns, pagination, and responsive stacked mobile cards.
-- **Kanban Board View**: Columns per status with item counts and one-click optimistic status updates from each card menu.
-- **Document-Style Detail Page**: Clean properties block, notes, status timeline, quick status selector, safe external job link, inline edit, and modal-confirmed delete.
-- **Dashboard Analytics**: Status totals, calculated response rate `(interviewing + offer + rejected) / (total - wishlist)`, overdue follow-up link, next 5 upcoming follow-ups, pipeline breakdown bar, and an accessible 8-week Monday-start bar chart.
-- **Keyboard Navigation**: `N` opens the new application form and `/` focuses the list search bar (ignored while typing in form controls).
+- **Private Authentication & Session Persistence**: Register, login, logout, automatic session restore via `/api/auth/me`, global `401` session expiry handling, and strict per-user data isolation.
+- **Applications CRUD & Validation**: Log company, role, location, job URL (`http`/`https` validated), referral source, salary range, status, applied date, follow-up date, and notes (up to 2,000 characters), with matching Zod validation on client and server.
+- **Status Pipeline & Server-Side History**: Track applications across `wishlist` → `applied` → `interviewing` → `offer` / `rejected` / `withdrawn`. Transitioning to `applied` auto-fills `appliedDate` if blank, and every status change appends to an immutable server-side `statusHistory` timeline.
+- **Searchable, Shareable List View**: URL-synced debounced search across company, role, and location (`q`), status & follow-up (`overdue` / `upcoming`) filters, sortable columns, pagination, and responsive stacked mobile cards.
+- **Kanban Board View**: Six status columns with counts and instant one-click optimistic status changes from card action menus (with automatic rollback on error).
+- **Document-Style Detail View**: Clean properties summary, notes, status transition timeline, quick status selector, safe external job links, inline edit, and modal-confirmed delete.
+- **Dashboard Analytics & Visual Pipeline Flow**:
+  - Top-line metrics (`Total applications`, `Applied`, `Interviewing`, `Offers`, and `Response rate = (interviewing + offer + rejected) / (total - wishlist)`).
+  - Interactive SVG **Pipeline flow** chart branching from total applications into every stage with share percentages and clickable stage filters.
+  - **Needs attention** panel highlighting overdue follow-ups and the next 5 upcoming follow-ups, alongside an accessible 8-week Monday-start application bar chart.
+- **Keyboard Shortcuts**: Press `N` to create a new application or `/` to focus search (automatically ignored when typing inside inputs, textareas, selects, or open modals).
 
 ---
 
-## Tech Stack
+## 2. Technologies Used
 
-- **Monorepo**: npm workspaces (`server`, `client`), Node.js `20+`, TypeScript `strict` mode
-- **Backend (`server/`)**: Express 5, MongoDB + Mongoose, Zod, JWT (`jsonwebtoken`) + `bcrypt`, Helmet, CORS, `express-rate-limit`, Pino + `pino-http`, Vitest + Supertest + `mongodb-memory-server`
-- **Frontend (`client/`)**: React 19 + Vite, TypeScript, React Router, TanStack Query, React Hook Form + Zod, Axios interceptors, CSS Variables + CSS Modules, `lucide-react`, Vitest + React Testing Library + MSW
+- **Monorepo & Language**: npm workspaces (`server`, `client`), Node.js `20+`, TypeScript (`strict` mode)
+- **Backend (`server/`)**: Express 5, MongoDB + Mongoose, Zod, JWT (`jsonwebtoken`) + `bcrypt`, Helmet, CORS, `express-rate-limit`, Pino + `pino-http`
+- **Frontend (`client/`)**: React 19, Vite, TypeScript, React Router, TanStack Query, React Hook Form + `@hookform/resolvers` + Zod, Axios interceptors, CSS Variables + CSS Modules, `lucide-react`
+- **Testing**: Vitest, Supertest, `mongodb-memory-server`, React Testing Library, Mock Service Worker (MSW)
 - **Tooling & CI**: ESLint 10 flat config, Prettier, EditorConfig, Husky + `lint-staged`, GitHub Actions (`.github/workflows/ci.yml`)
 
 ---
 
-## Architecture
+## 3. Application Architecture
 
-The backend enforces a strict one-directional dependency chain:
+### Backend Layered Flow
 
-`routes → middleware (auth, validate) → controllers → services → models`
+The API server follows a strict one-directional dependency chain:
 
-The frontend separates typed Axios endpoint functions (`client/src/api/`), TanStack Query cache & optimistic update hooks (`client/src/hooks/`), feature views (`client/src/features/{auth,applications,dashboard}/`), and calm document-style UI primitives (`client/src/components/ui/`).
+`routes → middleware (requireAuth, validate) → controllers → services → models`
 
----
+- **`routes/`**: Endpoint wiring, route-level rate limiting, and ordering (e.g., `/api/applications/stats` mounted before `/:id`).
+- **`middleware/`**: `requireAuth` (verifies `Bearer` JWTs and distinguishes `TOKEN_EXPIRED` vs `INVALID_TOKEN`), Zod `validate()` storing parsed `params`/`query`/`body` onto `req.validated` (keeping Express 5's read-only `req.query` untouched), and centralized `errorHandler` normalizing all errors to `{ error: { code, message, details? } }`.
+- **`controllers/` & `services/`**: Thin HTTP handlers delegating business logic and user-scoped Mongoose queries; partial updates use **load → assign → `save()`** so pre-save hooks maintain `statusHistory` and cross-check `followUpDate >= appliedDate`.
+- **`app.ts` & `server.ts`**: Express app factory exported separately from DB connection/listening so integration tests import `createApp()` cleanly without binding network ports prematurely.
 
-## Project Structure
+### Frontend Structure
+
+- **`api/`**: Typed Axios instance attaching stored JWTs, handling global `401` session expiry, and normalizing API/field errors.
+- **`hooks/`**: TanStack Query cache hierarchy (`applicationKeys`) with optimistic updates, rollback on failure, and targeted cache invalidation.
+- **`features/` & `components/ui/`**: Feature modules (`auth`, `applications`, `dashboard`, `not-found`) backed by accessible UI primitives (`Button`, `Input`, `Select`, `Modal`, `Menu`, `Toast`, `StatusTag`, `Skeleton`, `EmptyState`, `ErrorState`).
+
+### Project Structure
 
 ```text
 applytrack/
 ├── .github/workflows/ci.yml      # Lint, typecheck, test, and build CI
 ├── LICENSE                       # MIT License
 ├── package.json                  # npm workspaces root scripts & lint-staged config
-├── assets/
-│   └── dashboard.png             # Dashboard screenshot shown in README
+├── assets/                       # README application screenshots
 ├── server/
 │   ├── .env.example
 │   ├── src/
 │   │   ├── config/               # Zod env validation & Mongoose lifecycle
-│   │   ├── controllers/          # HTTP input/response shaping
-│   │   ├── middleware/           # Auth (JWT), Zod validate, centralized error handler
+│   │   ├── controllers/          # HTTP request/response shaping
+│   │   ├── middleware/           # JWT auth, Zod validate, centralized error handler
 │   │   ├── models/               # User & Application schemas + pre-save hooks
 │   │   ├── routes/               # /api/auth & /api/applications routers
 │   │   ├── schemas/              # Strict Zod validation schemas
 │   │   ├── services/             # Business logic, pure filter/stats helpers, DB queries
 │   │   ├── utils/                # Pino logger, ApiError, Zod issue formatter
-│   │   ├── app.ts                # Express app factory (imported by tests & server.ts)
-│   │   ├── seed.ts               # Idempotent demo account + 15 sample applications
+│   │   ├── app.ts                # Express app factory
+│   │   ├── seed.ts               # Idempotent demo user + 15 sample applications
 │   │   └── server.ts             # DB connect, listen, SIGINT/SIGTERM graceful shutdown
-│   └── tests/                    # Unit + Supertest/mongodb-memory-server suites
+│   └── tests/                    # 51 unit & Supertest/mongodb-memory-server tests
 └── client/
     ├── .env.example
     └── src/
-        ├── api/                  # Axios instance, global 401 handler, typed endpoints
-        ├── components/ui/        # Accessible primitives (Button, Input, Modal, Menu, etc.)
+        ├── api/                  # Axios client & typed API modules
+        ├── components/ui/        # Accessible CSS-module UI primitives
         ├── context/              # AuthProvider session restore & ToastProvider
-        ├── features/             # auth, applications, dashboard, not-found, dev showcase
+        ├── features/             # auth, applications, dashboard, not-found
         ├── hooks/                # TanStack Query hooks, keyboard shortcuts, document title
         ├── layouts/              # AppLayout (responsive sidebar) & AuthLayout
         ├── lib/                  # Status constants & UTC-safe date formatters
@@ -84,7 +90,7 @@ applytrack/
 
 ---
 
-## Getting Started
+## 4. Setup and Installation Instructions
 
 ### Prerequisites
 
@@ -92,90 +98,115 @@ applytrack/
 - **npm** `>= 10`
 - **MongoDB** running locally (`mongodb://127.0.0.1:27017/applytrack`) or a MongoDB Atlas connection string
 
-### 1. Clone and install dependencies
+### Steps
 
-```bash
-git clone <your-repo-url> applytrack
-cd applytrack
-npm install
-```
+1. **Clone the repository and install dependencies**
 
-### 2. Configure environment variables
+   ```bash
+   git clone https://github.com/sumitbudaniyaa/frigga.git applytrack
+   cd applytrack
+   npm install
+   ```
 
-```bash
-cp server/.env.example server/.env
-cp client/.env.example client/.env
-```
+2. **Create environment files from examples**
 
-Update `JWT_SECRET` in `server/.env` to a random string of at least 32 characters (the server validates all environment variables at startup and exits immediately if invalid). If your MongoDB instance is remote, update `MONGODB_URI` as well.
+   ```bash
+   cp server/.env.example server/.env
+   cp client/.env.example client/.env
+   ```
 
-### 3. (Optional) Seed realistic demo data
+   Set a strong random `JWT_SECRET` (at least 32 characters, e.g., `openssl rand -hex 32`) in `server/.env`, and update `MONGODB_URI` if using MongoDB Atlas. _(On macOS, `PORT=5001` avoids conflict with AirPlay Receiver on port `5000`.)_
 
-```bash
-npm run seed --workspace=server
-```
+3. **(Optional) Seed demo data**
 
-This idempotently creates the demo account (`Alex Rivera`, email `demo@applytrack.dev`, password `DemoPassword123`) with 15 applications spread across all 6 statuses and upcoming/overdue follow-up dates.
+   ```bash
+   npm run seed --workspace=server
+   ```
 
-### 4. Run in development
+   Creates demo user `demo@applytrack.dev` (password `DemoPassword123`, name `Alex Rivera`) with 15 applications across all 6 stages and follow-up states.
+
+---
+
+## 5. Instructions to Run the Application
+
+### Development Mode
+
+Start MongoDB (e.g., `brew services start mongodb-community`), then run both workspaces together from the repository root:
 
 ```bash
 npm run dev
 ```
 
-- Frontend: `http://localhost:5173` (Vite proxies `/api` to `http://localhost:5001`)
-- Backend health check: `http://localhost:5001/api/health`
+- **Frontend**: `http://localhost:5173` (Vite proxies `/api` to `http://localhost:5001`)
+- **Backend health check**: `http://localhost:5001/api/health`
 
-### 5. Verify lint, format, typecheck, tests, and build
+### Verification & Production Build
 
 ```bash
 npm run lint
 npm run format:check
 npm run typecheck
-npm test
+npm test          # Runs 51 server tests + 29 client tests (80 total; no .env required)
 npm run build
+npm start --workspace=server
 ```
 
 ---
 
-## API Overview
+## 6. Screenshots
 
-All endpoints live under `/api` and return the uniform error envelope `{ error: { code, message, details? } }`:
+### Dashboard & Pipeline Flow
 
-- **Health**: `GET /api/health`
-- **Auth**: `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me`
-- **Applications**: `GET /api/applications`, `POST /api/applications`, `GET /api/applications/stats`, `GET /api/applications/:id`, `PATCH /api/applications/:id`, `DELETE /api/applications/:id`
+![ApplyTrack Dashboard](assets/dashboard.png)
 
----
+### Applications Table
 
-## Testing
+![Applications Table](assets/application.png)
 
-- **Backend**: `51` tests across `8` Vitest suites (pure unit helpers, middleware/error mapping, Auth + Applications Supertest integration tests against `mongodb-memory-server`, and seed verification).
-- **Frontend**: `29` tests across `4` Vitest + React Testing Library + MSW suites (UI primitives, Auth flows, Applications CRUD/URL filters/Board, Dashboard & shortcuts).
+### Kanban Board
 
----
+![Kanban Board](assets/board.png)
 
-## AI Development Experience
+### New Application Form
 
-This project was built incrementally across 9 scoped phases (`Phase 0` through `Phase 8`) with contract-first API design and verification gates after every phase. Selected entries recorded during development:
+![New Application Form](assets/newapplication.png)
 
-| Date       | Task                          | Prompt summary                                                                                                                           | What the AI produced                                                                                                                                                                                                            | What I verified / changed     | Outcome        |
-| ---------- | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- | -------------- |
-| 2026-12-11 | Phase 1 (T-004, T-005, T-006) | Build backend foundation (env, db, logger, ApiError, validate, errorHandler, app, server, tests)                                         | Express 5 foundation in `server/src/`, `.env.example`, Vitest unit/Supertest suite (22 tests), and Phase 1 doc updates                                                                                                          | _(To be filled after review)_ | Pending review |
-| 2026-12-11 | Phase 3 (T-010, T-011, T-012) | Implement Applications model, strict schemas, pure helpers, service, controller, routes, stats aggregation, and tests                    | `constants.ts`, `Application` model, Zod schemas, `application.service.ts`, controller/routes, 17 new unit & integration tests (50 total passing), and updated API/Architecture docs                                            | _(To be filled after review)_ | Pending review |
-| 2026-12-12 | Phase 6 (T-018, T-019, T-020) | Implement Applications query hooks (optimistic updates), list/board/form/detail pages, and MSW applications tests                        | `api/applications.ts`, `hooks/useApplications.ts`, `application.schema.ts`, `ApplicationsPage`, `BoardPage`, `ApplicationFormPage`, `ApplicationDetailPage`, `routes.tsx`, and 6 MSW applications tests                         | _(To be filled after review)_ | Pending review |
-| 2026-12-12 | Phase 8 (T-023, T-024)        | Run QA code audit + regression tests, build idempotent seed script, finalize docs (`TESTING`, `KNOWN_ISSUES`, `README`), and tag `1.0.0` | Fixed 5 QA audit bugs with 5 regression tests, added `server/src/seed.ts` + `seed.test.ts` (79 total tests passing), updated `TESTING.md`/`KNOWN_ISSUES.md`/`TODO.md`, finalized `README.md`, and added `1.0.0` changelog entry | _(To be filled after review)_ | Pending review |
+### Login & Sign Up
+
+![Login Screen](assets/login.png)
+
+![Sign Up Screen](assets/signup.png)
 
 ---
 
-## Known Limitations & Future Improvements
+## 7. AI Development Experience — Using Code0
 
-Documented MVP trade-offs:
+**Code0 (CodeZero)** is a local-first AI engineering workspace and context platform designed around **"Context first. Then code."** Rather than treating prompts in isolation or uploading raw source code externally, Code0 indexes the repository locally into a unified code graph, exposes execution-mode guardrails (**Planned** vs **Normal/Auto** modes so changes require an approved plan before touching files), maps end-to-end feature flows across boundaries, and pairs agent workflows with an integrated **Visual Git Tree** inside VS Code.
 
-- JWT persistence in `localStorage` (production upgrade: `httpOnly`, `Secure`, `SameSite` cookies + refresh rotation)
-- No email verification or password reset flow
-- Server UTC calendar evaluation for overdue/weekly buckets rather than per-user timezones
-- Potential future enhancements: dark mode toggle, CSV export, multi-tab sync via BroadcastChannel, and email reminder digests
+During the build of **ApplyTrack**, Code0 supported a structured, full-stack workflow across the `server/` and `client/` npm workspaces:
+
+- Keeping backend Express routes, Zod validation schemas, Mongoose hooks, and frontend React Hook Form + TanStack Query layers synchronized without cross-layer leaks.
+- Reviewing step-by-step implementation plans prior to modifying shared API contracts or database models.
+- Maintaining local-first security by keeping source code, `.env` secrets, and build artifacts properly separated from versioned Git commits.
+
+---
+
+## 8. Five Specific Tasks Accomplished with Code0
+
+1. **Cross-Layer Feature Mapping for Auth & User Isolation**: Mapped the complete authentication flow across [auth.service.ts](server/src/services/auth.service.ts), [auth.ts](server/src/middleware/auth.ts), [client.ts](client/src/api/client.ts), and [AuthProvider.tsx](client/src/context/AuthProvider.tsx) so timing-safe `401` login failures, token expiration redirects, and `req.userId` query scoping stayed consistent across client and server.
+2. **End-to-End Flow Tracing for Zod Validation & Express 5 Error Handling**: Traced request validation from client form schemas through Express 5's read-only `req.query` (`req.validated` in [validate.ts](server/src/middleware/validate.ts)) into [errorHandler.ts](server/src/middleware/errorHandler.ts), guaranteeing every validation failure maps cleanly to `{ error: { code, message, details } }`.
+3. **Planned-Mode Design of Application Updates & `statusHistory` Hooks**: Used Code0's step-by-step planning workflow before editing [Application.ts](server/src/models/Application.ts) and [application.service.ts](server/src/services/application.service.ts) to enforce `load → assign → save()`, preserve immutable `statusHistory` entries, auto-fill `appliedDate`, and cross-check `followUpDate >= appliedDate`.
+4. **End-to-End Pipeline Flow Chart & Optimistic UI Cache Sync**: Connected MongoDB aggregation buckets (`$dateTrunc` weekly counts and per-status totals in `getApplicationStats`) to the custom SVG Sankey [VisualPipeline.tsx](client/src/features/dashboard/components/VisualPipeline.tsx) and optimistic rollback mutations in [useApplications.ts](client/src/hooks/useApplications.ts).
+5. **Pre-Release Audit, Regression Tests & Visual Git Boundary Hygiene**: Leveraged Code0's Visual Git review and repository-wide symbol checks to catch 5 edge-case UX bugs (transient `/auth/me` 5xx recovery, background refetch form-reset guards, out-of-range pagination recovery, board truncation notices, and menu keyboard focus), pair each with a Vitest regression test (`80` total tests), and keep `.env` secrets and internal notes untracked.
+
+---
+
+## Known Limitations
+
+- **JWT in `localStorage`**: Chosen for MVP simplicity; the production upgrade path is short-lived access tokens with `httpOnly`, `Secure`, `SameSite` refresh cookies.
+- **No email verification or password reset**: Direct email/password registration and login only.
+- **UTC calendar evaluation**: Overdue follow-ups and weekly trend buckets evaluate dates in UTC (`startOfUtcDay` / `$dateTrunc`) rather than per-user timezones.
+- **No real-time multi-tab push**: Changes across open browser tabs sync when TanStack Query refetches on focus or navigation.
 
 ---
 
