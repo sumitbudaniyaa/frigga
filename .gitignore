@@ -29,11 +29,9 @@ Thumbs.db
 .vscode/
 .idea/
 
-# Build-process and internal agent documentation
+# Build-process and local documentation
 AGENTS.md
 CLAUDE.md
 CHANGELOG.md
-docs/TODO.md
-docs/DECISIONS.md
-docs/AI_USAGE.md
+docs/
 *Prompt*.md

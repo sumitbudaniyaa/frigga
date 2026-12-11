@@ -4,7 +4,7 @@ A calm, Notion-inspired personal job application tracker built with the MERN sta
 
 > **Release**: `1.0.0` — MVP complete and verified (`51` server tests + `29` client tests = `80` automated tests passing).
 
-![ApplyTrack Dashboard](docs/screenshots/dashboard.png)
+![ApplyTrack Dashboard](assets/dashboard.png)
 
 ---
 
@@ -44,9 +44,6 @@ The backend enforces a strict one-directional dependency chain:
 
 The frontend separates typed Axios endpoint functions (`client/src/api/`), TanStack Query cache & optimistic update hooks (`client/src/hooks/`), feature views (`client/src/features/{auth,applications,dashboard}/`), and calm document-style UI primitives (`client/src/components/ui/`).
 
-- Full Mermaid system, ER, and auth sequence diagrams: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
-- UI tokens, spacing, and accessibility rules: [docs/DESIGN.md](docs/DESIGN.md)
-
 ---
 
 ## Project Structure
@@ -56,13 +53,8 @@ applytrack/
 ├── .github/workflows/ci.yml      # Lint, typecheck, test, and build CI
 ├── LICENSE                       # MIT License
 ├── package.json                  # npm workspaces root scripts & lint-staged config
-├── docs/
-│   ├── API.md                    # Single source of truth REST contract & examples
-│   ├── ARCHITECTURE.md           # Mermaid diagrams + request lifecycle
-│   ├── DESIGN.md                 # Notion-inspired tokens & UX rules
-│   ├── KNOWN_ISSUES.md           # Documented MVP trade-offs & limitations
-│   ├── TESTING.md                # Test pyramid, audit log, & manual QA checklist
-│   └── screenshots/              # UI screenshots for README showcase
+├── assets/
+│   └── dashboard.png             # Dashboard screenshot shown in README
 ├── server/
 │   ├── .env.example
 │   ├── src/
@@ -156,8 +148,6 @@ All endpoints live under `/api` and return the uniform error envelope `{ error: 
 - **Auth**: `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me`
 - **Applications**: `GET /api/applications`, `POST /api/applications`, `GET /api/applications/stats`, `GET /api/applications/:id`, `PATCH /api/applications/:id`, `DELETE /api/applications/:id`
 
-Full request/response contracts and status codes are documented in [docs/API.md](docs/API.md).
-
 ---
 
 ## Testing
@@ -165,13 +155,11 @@ Full request/response contracts and status codes are documented in [docs/API.md]
 - **Backend**: `51` tests across `8` Vitest suites (pure unit helpers, middleware/error mapping, Auth + Applications Supertest integration tests against `mongodb-memory-server`, and seed verification).
 - **Frontend**: `29` tests across `4` Vitest + React Testing Library + MSW suites (UI primitives, Auth flows, Applications CRUD/URL filters/Board, Dashboard & shortcuts).
 
-See [docs/TESTING.md](docs/TESTING.md) for the test strategy, Phase 8 audit log, and manual browser QA checklist.
-
 ---
 
 ## AI Development Experience
 
-This project was built incrementally across 9 scoped phases (`Phase 0` through `Phase 8`) with contract-first documentation (`docs/API.md`) and verification gates after every phase. Selected entries recorded during development:
+This project was built incrementally across 9 scoped phases (`Phase 0` through `Phase 8`) with contract-first API design and verification gates after every phase. Selected entries recorded during development:
 
 | Date       | Task                          | Prompt summary                                                                                                                           | What the AI produced                                                                                                                                                                                                            | What I verified / changed     | Outcome        |
 | ---------- | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- | -------------- |
@@ -184,7 +172,7 @@ This project was built incrementally across 9 scoped phases (`Phase 0` through `
 
 ## Known Limitations & Future Improvements
 
-See [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md) for documented MVP trade-offs, including:
+Documented MVP trade-offs:
 
 - JWT persistence in `localStorage` (production upgrade: `httpOnly`, `Secure`, `SameSite` cookies + refresh rotation)
 - No email verification or password reset flow
