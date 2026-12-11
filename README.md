@@ -4,6 +4,8 @@ A calm, Notion-inspired personal job application tracker built with the MERN sta
 
 > **Release**: `1.0.0` — MVP complete and verified (`51` server tests + `29` client tests = `80` automated tests passing).
 
+![ApplyTrack Dashboard](docs/screenshots/dashboard.png)
+
 ---
 
 ## Problem
@@ -164,23 +166,6 @@ Full request/response contracts and status codes are documented in [docs/API.md]
 - **Frontend**: `29` tests across `4` Vitest + React Testing Library + MSW suites (UI primitives, Auth flows, Applications CRUD/URL filters/Board, Dashboard & shortcuts).
 
 See [docs/TESTING.md](docs/TESTING.md) for the test strategy, Phase 8 audit log, and manual browser QA checklist.
-
----
-
-## Screenshots
-
-### Dashboard
-
-![ApplyTrack Dashboard](docs/screenshots/dashboard.png)
-
-Additional capture targets (once running `npm run dev` with `npm run seed --workspace=server`):
-
-- `docs/screenshots/login.png` — Calm document-style login screen
-- `docs/screenshots/list.png` — URL-synced database table with status/follow-up filters
-- `docs/screenshots/board.png` — Six-column Kanban board with card status menu
-- `docs/screenshots/form.png` — Create/edit application form with inline validation
-- `docs/screenshots/detail.png` — Properties block, notes, and status history timeline
-- `docs/screenshots/mobile.png` — Responsive drawer navigation and stacked list cards
 
 ---
 
